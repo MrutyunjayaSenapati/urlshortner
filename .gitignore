@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+
+# Secrets - NEVER commit these
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Test & coverage artifacts
+.pytest_cache/
+htmlcov/
+.coverage
