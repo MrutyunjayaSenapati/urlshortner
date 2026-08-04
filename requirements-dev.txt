@@ -3,6 +3,3 @@
 # Testing
 pytest==8.4.2
 httpx==0.28.1
-
-# API rate limiting
-slowapi==0.1.9
