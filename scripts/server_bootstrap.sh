@@ -51,10 +51,15 @@ else
 fi
 
 echo "==> Starting the stack"
-cd "$APP_DIR"
-docker compose -f docker/docker-compose.yml up -d --build --pull always
-
-echo ""
-echo "Done. Verify with:"
-echo "  curl http://localhost/ready"
-echo "  docker compose -f $APP_DIR/docker/docker-compose.yml ps"
+if [ -f "$APP_DIR/.env" ]; then
+    cd "$APP_DIR"
+    docker compose -f docker/docker-compose.yml up -d --build --pull always
+    echo ""
+    echo "Done. Verify with:"
+    echo "  curl http://localhost/ready"
+    echo "  docker compose -f $APP_DIR/docker/docker-compose.yml ps"
+else
+    echo "Skipping stack start: no .env present."
+    echo "After creating $APP_DIR/.env, start with:"
+    echo "  cd $APP_DIR && docker compose -f docker/docker-compose.yml up -d --build --pull always"
+fi
