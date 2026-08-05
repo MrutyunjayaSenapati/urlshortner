@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pin EC2 host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H 3.110.118.162 >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          SERVER_ENV_FILE: ${{ secrets.SERVER_ENV_FILE }}
+        with:
+          host: 3.110.118.162
+          username: ec2-user
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          envs: SERVER_ENV_FILE
+          script: |
+            set -e
+            APP_DIR=/opt/urlshort
+            if [ ! -d "$APP_DIR/.git" ]; then
+              sudo mkdir -p "$APP_DIR"
+              sudo chown ec2-user:ec2-user "$APP_DIR"
+              git clone --branch main https://github.com/MrutyunjayaSenapati/urlshortner.git "$APP_DIR"
+            fi
+            cd "$APP_DIR"
+            git pull --ff-only origin main
+            if [ ! -f .env ] && [ -n "${SERVER_ENV_FILE:-}" ]; then
+              printf '%s' "$SERVER_ENV_FILE" | base64 -d > .env
+              chmod 600 .env
+            fi
+            docker compose -f docker/docker-compose.yml up -d --build --pull always
