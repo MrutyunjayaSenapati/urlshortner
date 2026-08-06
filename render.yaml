@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: urlshort
+    runtime: docker
+    repo: https://github.com/MrutyunjayaSenapati/urlshortner
+    plan: free
+    dockerfilePath: ./docker/Dockerfile
+    healthCheckPath: /health
+    preDeployCommand: alembic upgrade head
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: PUBLIC_BASE_URL
+        value: https://urlshort.onrender.com
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CORS_ORIGINS
+        value: '["https://urlshort.onrender.com"]'
+      - key: TRUSTED_HOSTS
+        value: '["urlshort.onrender.com","localhost","127.0.0.1"]'
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
